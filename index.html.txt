@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>好時光排隊企劃 - 萬則文案產生器 (GitHub 專用版)</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%; max-width: 750px;
+            background: var(--card-bg); padding: 30px;
+            border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+        h1 { font-size: 26px; text-align: center; margin-bottom: 5px; color: #0f172a; }
+        .subtitle { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 25px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+        .tab-btn {
+            flex: 1; padding: 12px; font-size: 16px; font-weight: bold;
+            background: #f1f5f9; color: #64748b; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        .keyword-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-bottom: 20px; }
+        .kw-btn { background: #fff; border: 1px solid var(--border); padding: 10px 5px; font-size: 14px; border-radius: 6px; cursor: pointer; text-align: center; transition: all 0.2s; }
+        .kw-btn:hover { border-color: var(--secondary); background: #f0f9ff; color: var(--secondary); }
+        .btn-action { width: 100%; padding: 15px; background: var(--secondary); color: white; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-bottom: 20px; }
+        .btn-action:hover { background: #0284c7; }
+        .output-box { min-height: 200px; max-height: 350px; overflow-y: auto; border: 1px solid var(--border); background-color: #f1f5f9; padding: 20px; border-radius: 8px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 15px; }
+        .btn-copy { background-color: #10b981; color: white; width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-copy:hover { background-color: #059669; }
+        .toast { text-align: center; color: #10b981; font-weight: bold; font-size: 14px; height: 20px; visibility: hidden; margin-top: 5px; }
+        .toast.show { visibility: visible; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎉 好時光排隊企劃 終極文案機</h1>
+    <div class="subtitle">GitHub Pages 專用版 ── 推薦文/經營文皆享千款不重複變化</div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('recommend')">🎯 隨機精準推薦文 (每關鍵字100+款)</button>
+        <button class="tab-btn" onclick="switchTab('branding')">📱 隨機品牌經營文 (1000+款)</button>
+    </div>
+
+    <!-- 自我推薦分頁 -->
+    <div id="recommendPanel" class="panel active">
+        <div style="font-weight: bold; margin-bottom: 10px; color:#475569;">請點選貼文對應的關鍵字（重複點擊可重組新文案）：</div>
+        <div class="keyword-grid">
+            <button class="kw-btn" onclick="genRecommend('場地租借')">🏢 場地租借</button>
+            <button class="kw-btn" onclick="genRecommend('會議講座')">🎤 會議講座</button>
+            <button class="kw-btn" onclick="genRecommend('活動場地')">🎪 活動場地</button>
+            <button class="kw-btn" onclick="genRecommend('聚會辦趴')">🥳 聚會辦趴</button>
+            <button class="kw-btn" onclick="genRecommend('抓周')">👶 抓周儀式</button>
+            <button class="kw-btn" onclick="genRecommend('收涎')">🍼 寶寶收涎</button>
+            <button class="kw-btn" onclick="genRecommend('慶生')">🎂 生日慶生</button>
+            <button class="kw-btn" onclick="genRecommend('求婚')">💍 浪漫求婚</button>
+            <button class="kw-btn" onclick="genRecommend('包場')">🔒 餐廳包場</button>
+            <button class="kw-btn" onclick="genRecommend('教室')">✏️ 教室租借</button>
+            <button class="kw-btn" onclick="genRecommend('共享空間')">☕ 共享空間</button>
+        </div>
+    </div>
+
+    <!-- 品牌經營分頁 -->
+    <div id="brandingPanel" class="panel">
+        <button class="btn-action" onclick="genBranding()">🎲 隨機生成品牌經營文 (1008種變體)</button>
+    </div>
+
+    <!-- 輸出與複製 -->
+    <div class="output-box" id="outputBox">請點選上方任何按鈕，系統將自動為您生成不重複文案...</div>
+    <button class="btn-copy" onclick="copyText()">📋 一鍵複製文案</button>
+    <div class="toast" id="toastBox">已成功複製到剪貼簿！</div>
+</div>
+
+<script>
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        if(tab === 'recommend') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('recommendPanel').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('brandingPanel').classList.add('active');
+        }
+    }
+
+    const recOpeners = [
+        "嗨嗨！看到你在找{kw} ✨ 忍不住想跳出來推薦我們「好時光排隊企劃」！",
+        "哈囉哈囉！如果還在為了{kw}煩惱，可以參考看看我們「好時光排隊企劃」唷 🙌",
+        "這題找我們準沒錯！剛好看到你在詢問{kw}相關的廠商 🤩",
+        "嗨！尋找{kw}的路上怎麼能少了「好時光排隊企劃」呢？讓我自薦一下 🙋‍♀️"
+    ];
+
+    const recContexts = {
+        '場地租借': [
+            "我們擁有採光極佳、規劃舒適的共享活動空間，無論是辦動態活動還是靜態交流都超合適。",
+            "我們提供私密性高且硬體設備齊全的包場空間，現場動線跟裝潢風格都超級上相。",
+            "我們家的複合式空間場地非常彈性，乾淨衛生且全面定期消毒，講師或主辦人都超推。"
+        ],
+        '會議講座': [
+            "我們的共享教室配備高畫質投影與專業音響，採光明亮、環境高雅，能大幅拉高講座質感。",
+            "現場桌椅排列超彈性，並提供高速無線網路，告別傳統會議室的沉悶死板氣氛。",
+            "不只提供優質的共享空間，我們更有豐富的活動策劃經驗，硬體軟體一應俱全。"
+        ],
+        '活動場地': [
+            "不管是大人的微醺包場還是精緻的商務沙龍，我們的共享空間都能依照需求彈性調整配置。",
+            "我們專門提供極具質感的複合式場地，空間寬敞舒適，能完美容納各式各樣的主題活動。",
+            "我們的活動場地兼具私密性與便利度，裝潢採光極佳，完全就是辦活動的首選！"
+        ],
+        '聚會辦趴': [
+            "我們提供可以大聲狂歡、私密性極高的包場活動空間，音響設備跟派對氛圍感直接幫你點滿！",
+            "現場環境佈置非常有質感，拍照打卡完全不用濾鏡，絕對讓你的朋友們讚不絕口。",
+            "不管是生日趴、告別單身趴還是主題聚會，我們的共享場地都能配合你們玩到最嗨！"
+        ],
+        '抓周': [
+            "我們幫爸爸媽媽量身打造了一站式的質感抓周包場！高顏值的古風/韓系道具和虎服通通有。",
+            "現場是全面酒精消毒的安心共享空間，採光棒又舒適，讓寶寶跟長輩都能舒服參與儀式。",
+            "提供精緻溫馨的抓周場地與現場流程引導，讓你可以優雅地記錄下寶貝重要的一歲生日。"
+        ],
+        '收涎': [
+            "我們提供溫馨且衛生安全的包場共享空間，定期全面消毒，非常適合四個月大的敏感寶寶。",
+            "現場採光無敵、拍照超好看，並提供舒適的沙發與環境，讓收涎儀式變得輕鬆又精緻。",
+            "專為家庭聚會設計的活動空間，讓爸媽不用手忙腳亂佈置，優雅幫寶貝留下滿滿的回憶。"
+        ],
+        '慶生': [
+            "我們的派對包場空間氛圍感滿分，軟硬體設備齊全，想放音樂、切蛋糕玩再瘋都沒問題！",
+            "裝潢拍照非常有儀式感，不管是大人想辦精緻生日會，還是幫小朋友慶生都超合適。",
+            "提供私密且高質感的活動空間，讓這一年一度的生日聚會，成為所有賓客的大好時光！"
+        ],
+        '求婚': [
+            "我們擁有高隱私度、裝潢唯美的浪漫包場場地，從燈光到現場動線都能完美配合你的驚喜。",
+            "專業的活動空間加上我們企劃團隊的助攻，絕對能幫你打造出最感動、絕不踩雷的求婚神助攻。",
+            "可以完全客製化的派對空間，氛圍感極佳，讓女主角一走進來就感受到滿滿的誠意與浪漫。"
+        ],
+        '包場': [
+            "不論是公司行號春酒尾牙、新品發表，還是私人聚會，我們的共享空間都能提供最頂級的包場體驗。",
+            "現場影音設備齊全，空間彈性度極高，能依照您的活動主題進行客製化桌椅動線調整。",
+            "提供高規格、具私密性的複合式活動空間，專業的環境絕對能讓主辦方非常有面子！"
+        ],
+        '教室': [
+            "我們的共享教室配備全新投影機、大白板與無線麥克風，環境安靜、採光極佳，上課氛圍超棒。",
+            "交通便利、空間環境高雅，能大幅提高學員上課的舒適度與整體品牌專業度。",
+            "桌椅排列可以靈活更換，不論是靜態講座、動態工作坊還是商務培訓都能完美搞定。"
+        ],
+        '共享空間': [
+            "我們提供舒適、高效率、軟硬體皆到位的複合式空間，非常適合開會、辦沙龍或工作坊。",
+            "環境設計高雅時尚，配備極速網路與完整投影音響設備，是眾多講師與主辦人指定合作的場地。",
+            "高質感的包場環境與專業的活動企劃支援，能把你想辦的任何活動完美落實成最棒的畫面。"
+        ]
+    };
+
+    const recSellingPoints = [
+        "更厲害的是，我們家自己就備有「自帶美肌、洗照片超快」的活動拍貼機服務，還能客製化專屬相框邊框，直接把活動氣氛炒到最高點！",
+        "而且我們是專業活動企劃出身的整合行銷團隊，從場地配置到細節活動細節都能幫你把關，絕對比自己盲目摸索還要省時省心太多！",
+        "我們還能為你的活動打包專屬的企劃活動或拍貼設備。主頁裡有我們豐富的實拍客照，過來人辦完都反饋體驗好到爆！"
+    ];
+
+    const recCallToActions = [
+        "預算跟熱門檔期都可以私訊討論，歡迎點我主頁連結看更多細節，或是直接私訊我拿方案報價唷！✨",
+        "有興趣的話千萬別害羞，直接發私訊給我或者到主頁點聯絡方式，我來幫你安排最完美的活動方案！💬",
+        "熱門檔期很快就沒了～快點我主頁去逛逛，或者現在就敲小盒子我，期待幫你們創造美好的回憶！💌"
+    ];
+
+    function genRecommend(kw) {
+        let op = recOpeners[Math.floor(Math.random() * recOpeners.length)].replace("{kw}", kw);
+        let co = recContexts[kw][Math.floor(Math.random() * recContexts[kw].length)];
+        let sp = recSellingPoints[Math.floor(Math.random() * recSellingPoints.length)];
+        let ca = recCallToActions[Math.floor(Math.random() * recCallToActions.length)];
+        document.getElementById('outputBox').innerText = op + "\n\n" + co + "\n\n" + sp + "\n\n" + ca;
+    }
+
+    const brandOpeners = [
+        "【好時光排隊企劃｜生活中的儀式感✨】\n",
+        "📢 常常有人問小編：「你們到底是做什麼的？」\n",
+        "🌟 每個無法重來的重要日子，都有我們在！\n",
+        "💡 關於活動辦趴、場地租借，小編有些真心話：\n",
+        "🔥 今日份的熱門活動現場直擊來啦！\n",
+        "👀 辦活動還在自己弄得手忙腳亂嗎？\n",
+        "✨ 给渴望完美活動的你，一封專屬邀請函 💌\n"
+    ];
+
+    const brandCore = [
+        "好時光排隊企劃不只是活動專家，更是回憶的製造商。不論是專業的會議講座教室、共享空間租借，還是溫馨的寶寶抓周、收涎儀式，我們都能提供一站式的場地包場與企劃服務！",
+        "我們致力於打造最懂你需求的複合式活動場地！從求婚包場的浪漫佈置、聚會辦趴的狂歡音響，到自家高顏值、自帶美肌的拍貼機出租，所有讓活動嗨翻天的元素，我們一次幫你傳便便！",
+        "生命中那些閃閃發光的瞬間，都需要一個完美的空間承載。好時光排隊企劃提供多元的空間場地租借，並注入最好玩的企劃靈魂。不管是慶生狂歡還是商務包場，交給我們就是省心又體面！",
+        "你知道一個好的活動場地能讓活動成功率翻倍嗎？我們的共享空間與教室租借，採光好、設備新；而我們的派對抓周包場更是細節滿滿，甚至備有客製化邊框拍貼機，讓每位貴賓都驚艷！"
+    ];
+
+    const brandInteracts = [
+        "\n\n每次看著現場大家在拍貼機前笑到不行，或者爸媽看著寶寶抓周時感動的眼神，團隊就知道這就是我們存在的意義。這週的熱門檔期已經陸續被約滿了，大家手腳要快呀！",
+        "\n\n我們深知辦活動的心累，找場地、對流程、租道具...這一切瑣事，交給我們專業團隊就對了。你只需要負責優雅出席、負責開心地拍照打卡，剩下的好時光由我們來守護！",
+        "\n\n你最嚮往哪一種活動風格呢？是溫馨充滿笑聲的家庭慶生，還是質感滿分的高效共享會議？在下面留言告訴小編，小編偷偷送你專屬的場地包場折價券！👇",
+        "\n\n偷偷說，很多客戶辦完活動都回饋：「場地超美、拍貼機超狂，連長輩都玩到不想走！」能得到這種評價，我們全團隊真的超級有成就感啦哈哈！",
+        "\n\n環境我們都堅持最高規格的酒精消毒，道具衣服也全面清潔，因為不管是給寶寶的抓周、還是大人的聚會共享空間，安心與質感永遠是我們排在第一位的事情。💪",
+        "\n\n這不只是租一個空間，而是買一場靈魂活動的完美體驗。我們有豐富的整合行銷與活動企劃經驗，把你的想法變成現場實景，就是我們的拿手絕活！"
+    ];
+
+    const brandClosers = [
+        "\n\n👉 立即點擊個人檔案連結，查看最新包場方案與剩餘檔期！\n#好時光排隊企劃 #場地租借 #共享空間 #活動企劃 #婚禮拍貼",
+        "\n\n💌 歡迎小盒子私訊小編，讓我們一起聊聊你的完美活動藍圖！\n#活動場地 #聚會辦趴 #抓周 #教室租借 #好時光排隊企劃",
+        "\n\n🔥 追蹤我們，解鎖更多驚喜派對與質感空間靈感！\n#求婚包場 #收涎儀式 #慶生派對 #拍貼機推薦 #好時光",
+        "\n\n💡 檔期有限，聰明的辦趴達人早就開始預約囉，快來私訊我！\n#包場推薦 #會議講座 #共享空間 #好時光排隊企劃",
+        "\n\n✨ 讓好時光，成為你人生最美好的排隊企劃。\n#活動場地 #拍貼日常 #寶寶週歲 #好時光排隊企劃",
+        "\n\n💬 歡迎下方留言【我想辦活動+1】，小編雙手奉上專屬優惠方案！\n#活動策劃 #場地包場 #拍貼機出租 #好時光排隊企劃"
+    ];
+
+    function genBranding() {
+        const op = brandOpeners[Math.floor(Math.random() * brandOpeners.length)];
+        const co = brandCore[Math.floor(Math.random() * brandCore.length)];
+        const it = brandInteracts[Math.floor(Math.random() * brandInteracts.length)];
+        const cl = brandClosers[Math.floor(Math.random() * brandClosers.length)];
+        document.getElementById('outputBox').innerText = op + co + it + cl;
+    }
+
+    function copyText() {
+        const text = document.getElementById('outputBox').innerText;
+        if(text.includes("請點選上方任何按鈕")) return;
+        navigator.clipboard.writeText(text).then(() => {
+            const toast = document.getElementById('toastBox');
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 1800);
+        }).catch(err => { alert('複製失敗，請手動全選複製！'); });
+    }
+</script>
+</body>
+</html>
